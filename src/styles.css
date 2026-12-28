@@ -254,12 +254,12 @@ main {
 }
 .level:hover { border-color: var(--accent); background: var(--surface-hover); }
 .level.cleared { border-color: var(--accent); color: var(--accent); }
-.level .star { display: none; }
-.level.cleared .star { display: block; }
+.level .stars { position: absolute; inset: auto 0 8px; }
 
-.star { fill: var(--star); stroke: none; }
-.level .star { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; }
-[data-theme='light'] .star { stroke: #8a5a00; stroke-width: 1.2; }
+.stars { display: flex; justify-content: center; gap: 2px; }
+.star { width: 18px; height: 18px; fill: var(--star); stroke: var(--star); stroke-width: 1.2; }
+[data-theme='light'] .star { stroke: #8a5a00; }
+.stars .star.empty { fill: none; stroke: var(--ink-soft); }
 
 /* Game */
 
@@ -318,8 +318,35 @@ dialog::backdrop { background: rgb(5 8 15 / 0.55); }
 dialog h2 { font: 700 26px/1.2 var(--display); }
 
 .cleared-message { text-align: center; }
-.cleared-message .star { width: 72px; height: 72px; margin-bottom: 8px; }
+.cleared-message .stars { gap: 8px; margin-bottom: 12px; }
+.cleared-message .star { width: 64px; height: 64px; }
+.cleared-message p { margin-top: 8px; }
 .cleared-message .dialog-actions { justify-content: center; }
+
+.assist-cost { margin-top: 8px; color: var(--ink-soft); }
+.assist-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.assist-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
+  font: 500 15px/1.35 var(--body);
+  cursor: pointer;
+}
+.assist-choice:hover { border-color: var(--ink-soft); background: var(--surface-hover); }
+.assist-choice strong { margin-top: 8px; color: var(--ink); font-size: 18px; }
+/* Mirrors are drawn for the dark board, in both themes. */
+.assist-choice canvas { border-radius: 8px; background: #0b101d !important; }
 
 .instructions { min-height: 110px; font-size: 20px; }
 
@@ -362,7 +389,8 @@ dialog h2 { font: 700 26px/1.2 var(--display); }
   .tabs a { flex-direction: column; align-items: center; font-size: 15px; }
   .level-grid { gap: 10px; }
   .level { font-size: 22px; }
-  .level .star { top: 3px; right: 3px; width: 15px; height: 15px; }
+  .level .stars { bottom: 4px; gap: 1px; }
+  .level .star { width: 13px; height: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

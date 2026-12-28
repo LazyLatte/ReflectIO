@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Group, Rect } from 'react-konva';
 import { Mirror, Vec } from '../game/types';
 import { turnOf } from '../game/useMirrors';
+import { setCursor } from './cursor';
 import { SPRITE_SIZE } from './layout';
 import { MirrorSprite } from './sprites';
 
@@ -37,11 +38,6 @@ interface MirrorPieceProps {
   onDrop: (point: Vec) => Vec;
   onRotate: (clockwise: boolean) => void;
 }
-
-const setCursor = (event: Konva.KonvaEventObject<unknown>, cursor: string) => {
-  const container = event.target.getStage()?.container();
-  if (container) container.style.cursor = cursor;
-};
 
 export const MirrorPiece = ({ mirror, home, cell, canMove, canRotate, onDrag, onDrop, onRotate }: MirrorPieceProps) => {
   const { node, initial } = useSmoothTurn(mirror.deg, turnOf(mirror.kind));

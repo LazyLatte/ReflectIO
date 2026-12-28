@@ -49,6 +49,8 @@ export interface Mirror {
   /** The grid cell it stands on, or null while it is in the tray. */
   cell: Vec | null;
   deg: number;
+  /** The assisted slot it was unlocked in. The level's own mirrors have none. */
+  assistSlot?: number;
 }
 
 export const sameCell = (a: Vec | null, b: Vec | null) =>

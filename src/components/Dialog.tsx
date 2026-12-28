@@ -20,7 +20,13 @@ export const Dialog = ({ open, label, onClose, children }: DialogProps) => {
     if (!open && dialog?.open) dialog?.close();
   }, [open]);
   return (
-    <dialog ref={ref} aria-label={label} onClose={onClose} onClick={event => event.target === ref.current && onClose()}>
+    <dialog
+      ref={ref}
+      aria-label={label}
+      // The browser sends this a little late, when the dialog may already be open again.
+      onClose={() => !ref.current?.open && onClose()}
+      onClick={event => event.target === ref.current && onClose()}
+    >
       <div className="dialog-body">{children}</div>
     </dialog>
   );

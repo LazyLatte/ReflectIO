@@ -1,9 +1,10 @@
-import { Level, Vec } from '../game/types';
+import { Level, Mirror, Vec } from '../game/types';
+import { ASSIST_SLOTS } from '../game/useMirrors';
 
 /** The tray has room for 8 mirrors, which is the most a level can have. */
 const TRAY_LONG = 4;
 const TRAY_SHORT = 2;
-/** The space between the board and the tray, in cells. */
+/** The space between the board, the tray and the assisted slots, in cells. */
 const GAP = 0.6;
 /** Room around the board for its frame, in pixels. */
 const PADDING = 10;
@@ -28,31 +29,44 @@ export interface Layout {
   height: number;
   board: Area;
   tray: Area;
+  /** The slots for assisted mirrors, below the tray. Null on a board without them. */
+  assist: Area | null;
 }
 
 /** Puts the tray beside or below the board, whichever leaves room for larger cells. */
-export const createLayout = (level: Level, space: { width: number; height: number }, withTray = true): Layout => {
+export const createLayout = (
+  level: Level,
+  space: { width: number; height: number },
+  { withTray, withAssist }: { withTray: boolean; withAssist: boolean },
+): Layout => {
   const { width: cols, height: rows } = level;
   const arrange = (beside: boolean): Layout => {
     const tray = beside ? { cols: TRAY_SHORT, rows: TRAY_LONG } : { cols: TRAY_LONG, rows: TRAY_SHORT };
+    const sideRows = tray.rows + (withAssist ? GAP + 1 : 0);
     const totalCols = !withTray ? cols : beside ? cols + GAP + tray.cols : Math.max(cols, tray.cols);
-    const totalRows = !withTray ? rows : beside ? Math.max(rows, tray.rows) : rows + GAP + tray.rows;
+    const totalRows = !withTray ? rows : beside ? Math.max(rows, sideRows) : rows + GAP + sideRows;
     const fit = Math.min(
       (space.width - 2 * PADDING) / totalCols,
       (space.height - 2 * PADDING) / totalRows,
       MAX_CELL,
     );
     const cell = Math.max(Math.floor(fit), MIN_CELL);
+    const trayX = PADDING + (beside ? (cols + GAP) * cell : ((totalCols - tray.cols) * cell) / 2);
+    const trayY = PADDING + (beside ? 0 : (rows + GAP) * cell);
     return {
       cell,
       width: totalCols * cell + 2 * PADDING,
       height: totalRows * cell + 2 * PADDING,
       board: { x: PADDING, y: PADDING, cols, rows },
-      tray: {
-        x: PADDING + (beside ? (cols + GAP) * cell : ((totalCols - tray.cols) * cell) / 2),
-        y: PADDING + (beside ? 0 : (rows + GAP) * cell),
-        ...tray,
-      },
+      tray: { x: trayX, y: trayY, ...tray },
+      assist: withAssist
+        ? {
+            x: trayX + ((tray.cols - ASSIST_SLOTS) * cell) / 2,
+            y: trayY + (tray.rows + GAP) * cell,
+            cols: ASSIST_SLOTS,
+            rows: 1,
+          }
+        : null,
     };
   };
   const beside = arrange(true);
@@ -66,8 +80,15 @@ export const cellCenter = ({ board, cell }: Layout, { x, y }: Vec): Vec => ({
   y: board.y + (y + 0.5) * cell,
 });
 
-/** The center of the place in the tray that belongs to a mirror, in pixels. */
-export const trayCenter = ({ tray, cell }: Layout, id: number): Vec => {
+/** The center of an assisted slot, in pixels. */
+export const assistCenter = (area: Area, cell: number, slot: number): Vec => ({
+  x: area.x + (slot + 0.5) * cell,
+  y: area.y + 0.5 * cell,
+});
+
+/** The center of the place off the board that belongs to a mirror, in pixels. */
+export const trayCenter = ({ tray, assist, cell }: Layout, { id, assistSlot }: Mirror): Vec => {
+  if (assist && assistSlot !== undefined) return assistCenter(assist, cell, assistSlot);
   const long = id % TRAY_LONG;
   const short = Math.floor(id / TRAY_LONG);
   const [col, row] = tray.cols === TRAY_SHORT ? [short, long] : [long, short];
