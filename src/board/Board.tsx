@@ -2,9 +2,10 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Group, Layer, Line, Rect, Stage } from 'react-konva';
 import { directionOf, TraceResult } from '../game/trace';
 import { Level, Mirror, sameCell, Target, Vec } from '../game/types';
+import { AssistSlot } from './AssistSlot';
 import { Beams } from './Beams';
 import { Goal, GoalHint } from './GoalHint';
-import { cellAt, cellCenter, createLayout, Layout, SPRITE_SIZE, trayCenter } from './layout';
+import { assistCenter, cellAt, cellCenter, createLayout, Layout, SPRITE_SIZE, trayCenter } from './layout';
 import { MirrorPiece } from './MirrorPiece';
 import { MixHint } from './MixHint';
 import { surface } from './palette';
@@ -49,21 +50,27 @@ interface BoardProps {
   /** Leave these out for a board that is only for show. */
   onMove?: (id: number, cell: Vec | null) => void;
   onRotate?: (id: number, clockwise: boolean) => void;
+  /** Called when the player clicks an empty assisted slot. Null while that is not allowed; leave out for no slots. */
+  onUnlock?: ((slot: number) => void) | null;
   /** Set during a tutorial, where only the next step is allowed. Null when there is no next step. */
   goal?: Goal | null;
 }
 
-export const Board = ({ level, mirrors, result, onMove, onRotate, goal }: BoardProps) => {
+export const Board = ({ level, mirrors, result, onMove, onRotate, onUnlock, goal }: BoardProps) => {
   const { ref, size } = useSize();
   const isPlayable = onMove !== undefined;
-  const layout = useMemo(() => createLayout(level, size, isPlayable), [level, size, isPlayable]);
-  const { cell, board, tray } = layout;
+  const withAssist = onUnlock !== undefined;
+  const layout = useMemo(
+    () => createLayout(level, size, { withTray: isPlayable, withAssist }),
+    [level, size, isPlayable, withAssist],
+  );
+  const { cell, board, tray, assist } = layout;
   const scale = { x: cell / SPRITE_SIZE, y: cell / SPRITE_SIZE };
 
   const [dropCell, setDropCell] = useState<Vec | null>(null);
   const [hovered, setHovered] = useState<Target | null>(null);
 
-  const homeOf = (mirror: Mirror) => (mirror.cell ? cellCenter(layout, mirror.cell) : trayCenter(layout, mirror.id));
+  const homeOf = (mirror: Mirror) => (mirror.cell ? cellCenter(layout, mirror.cell) : trayCenter(layout, mirror));
   const allows = (mirror: Mirror, action: Goal['action']) =>
     goal === undefined || (goal?.mirror.id === mirror.id && goal.action === action);
 
@@ -92,9 +99,9 @@ export const Board = ({ level, mirrors, result, onMove, onRotate, goal }: BoardP
       onMove?.(mirror.id, target);
       return cellCenter(layout, target);
     }
-    if (cellAt(tray, cell, point)) {
+    if (cellAt(tray, cell, point) || (assist && cellAt(assist, cell, point))) {
       onMove?.(mirror.id, null);
-      return trayCenter(layout, mirror.id);
+      return trayCenter(layout, mirror);
     }
     return homeOf(mirror);
   };
@@ -106,6 +113,7 @@ export const Board = ({ level, mirrors, result, onMove, onRotate, goal }: BoardP
           <Layer listening={false}>
             <GridArea area={board} cell={cell} />
             {isPlayable && <GridArea area={tray} cell={cell} />}
+            {assist && <GridArea area={assist} cell={cell} />}
             {dropCell && (
               <Rect x={board.x + dropCell.x * cell} y={board.y + dropCell.y * cell} width={cell} height={cell} fill="rgba(255, 255, 255, 0.16)" />
             )}
@@ -131,6 +139,17 @@ export const Board = ({ level, mirrors, result, onMove, onRotate, goal }: BoardP
                 <TargetSprite color={target.color} lit={result.lit[i]} />
               </Group>
             ))}
+            {assist &&
+              Array.from({ length: assist.cols }, (_, slot) =>
+                mirrors.some(mirror => mirror.assistSlot === slot) ? null : (
+                  <AssistSlot
+                    key={slot}
+                    center={assistCenter(assist, cell, slot)}
+                    cell={cell}
+                    onUnlock={onUnlock ? () => onUnlock(slot) : null}
+                  />
+                ),
+              )}
             {mirrors.map(mirror => (
               <MirrorPiece
                 key={mirror.id}

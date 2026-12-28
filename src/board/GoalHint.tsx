@@ -85,6 +85,6 @@ export const GoalHint = ({ goal, layout }: { goal: Goal; layout: Layout }) => {
   const { mirror, action, deg } = goal;
   const to = cellCenter(layout, goal.cell);
   if (action === 'rotate') return <RotateHint mirror={mirror} at={to} deg={deg} cell={layout.cell} />;
-  const from = mirror.cell ? cellCenter(layout, mirror.cell) : trayCenter(layout, mirror.id);
+  const from = mirror.cell ? cellCenter(layout, mirror.cell) : trayCenter(layout, mirror);
   return <MoveHint mirror={mirror} from={from} to={to} cell={layout.cell} />;
 };
