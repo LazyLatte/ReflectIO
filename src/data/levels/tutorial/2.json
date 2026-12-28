@@ -38,7 +38,7 @@
         }
     ],
     "text": [
-        "The goal of this game is to activate all ⚙️ with the corresponding color of light.", 
-        "A Lens can reflect light while holding a previous direction of light. Drag the lens to the correct position and then click it to rotate to create a new direction of light."
-    ]
+    "Your goal is to light every target with the color it shows.",
+    "A lens bounces light and also lets it through, so one beam becomes two. Drag it to its place, then click it until it points the right way."
+  ]
 }

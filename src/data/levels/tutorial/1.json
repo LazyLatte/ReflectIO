@@ -39,7 +39,7 @@
         }
     ],
     "text": [
-      "The goal of this game is to activate all ⚙️ with the corresponding color of light.", 
-      "A reflector can reflect light. Drag the reflector to the correct position and then click it to rotate to change the light direction."
-    ]
+    "Your goal is to light every target with the color it shows.",
+    "A reflector bounces light off its flat side. Drag it to its place, then click it until it points the right way."
+  ]
 }
